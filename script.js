@@ -8,6 +8,14 @@ function getToday() {
   return `${year}-${month}-${day}`;
 }
 
+function getNextTaskId() {
+  let highestTaskId = 0;
+  for (const task of defaultTasks) {
+    highestTaskId = Math.max(highestTaskId, task.id);
+  }
+  return highestTaskId + 1;
+}
+
 const defaultTasks = [
   {
     id: 1,
@@ -74,5 +82,24 @@ function renderTasks(tasksToDisplay) {
   });
 }
 
+taskForm.addEventListener("submit", event => {
+  event.preventDefault();
+  const title = taskTitleInput.value.trim();
+  const description = taskDescriptionInput.value.trim();
+  const dueDate = taskDueDateInput.value;
+  const priority = taskPriorityInput.value;
+  tasks.push({
+    id: getNextTaskId(),
+    title,
+    description,
+    dueDate,
+    priority,
+    completed: false
+  });
+  taskForm.reset();
+  taskDueDateInput.value = getToday();
+  renderTasks(tasks);
+});
+
 taskDueDateInput.value = getToday();
-renderTasks(tasks)
+renderTasks(tasks);
