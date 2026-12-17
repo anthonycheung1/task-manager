@@ -32,18 +32,27 @@
             <h2>Add a Task</h2>
             <form id="task-form">
               <div class="form-group">
-                <label for="task-title">Task title</label><input type="text" id="task-title" maxlength="100" placeholder="e.g. Finish JavaScript project"></div>
-                <div class="form-group"><label for="task-description">Description</label><textarea id="task-description" maxlength="500" rows="4"></textarea></div>
-                <div class="form-group"><label for="task-due-date">Due date</label><input type="date" id="task-due-date" required>
+                <label for="task-title">Task title</label>
+                <input type="text" id="task-title" maxlength="100" placeholder="e.g. Finish JavaScript project">
               </div>
-              <div class="form-group"><label for="task-priority">Priority</label><select id="task-priority">
+              <div class="form-group">
+                <label for="task-description">Description</label>
+                <textarea id="task-description" maxlength="500" rows="4"></textarea>
+              </div>
+              <div class="form-group">
+                <label for="task-due-date">Due date</label>
+                <input type="date" id="task-due-date" required>
+              </div>
+              <div class="form-group">
+                <label for="task-priority">Priority</label>
+                <select id="task-priority">
                   <option value="low">Low</option>
                   <option value="medium" selected>Medium</option>
                   <option value="high">High</option>
                 </select>
               </div>
               <div class="form-buttons">
-                <button type="submit" class="primary-button">Add Task</button>
+                <button type="submit" class="primary-button" disabled>Add Task</button>
                 <button type="button" id="cancel-task-button" class="secondary-button">Cancel</button>
               </div>
             </form>
@@ -59,6 +68,10 @@
           </div>
           <section class="filters-section">
             <h3>Filter Tasks</h3>
+            <div class="search-group">
+              <label for="task-search">Search tasks</label>
+              <input type="search" id="task-search" placeholder="Search by title or description...">
+            </div>
             <div class="filter-group">
               <span class="filter-label">Status</span>
               <div class="filter-buttons">
@@ -66,6 +79,15 @@
                 <button type="button" class="filter-button" data-status-filter="active" aria-pressed="false">Active</button>
                 <button type="button" class="filter-button" data-status-filter="completed" aria-pressed="false">Completed</button>
                 <button type="button" class="filter-button" data-status-filter="due-today" aria-pressed="false">Due Today</button>
+              </div>
+            </div>
+            <div class="filter-group">
+              <span class="filter-label">Priority</span>
+              <div class="filter-buttons">
+                <button type="button" class="filter-button active" data-priority-filter="all" aria-pressed="true">All</button>
+                <button type="button" class="filter-button" data-priority-filter="low" aria-pressed="false">Low</button>
+                <button type="button" class="filter-button" data-priority-filter="medium" aria-pressed="false">Medium</button>
+                <button type="button" class="filter-button" data-priority-filter="high" aria-pressed="false">High</button>
               </div>
             </div>
           </section>

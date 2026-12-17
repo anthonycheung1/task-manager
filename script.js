@@ -80,11 +80,16 @@ const resultsCountElement = document.querySelector("#results-count");
 const activeCountElement = document.querySelector("#active-count");
 const completedCountElement = document.querySelector("#completed-count");
 const dueTodayCountElement = document.querySelector("#due-today-count");
+const taskSearchInput = document.querySelector("#task-search");
+const statusFilterButtons = document.querySelectorAll("[data-status-filter]");
+const priorityFilterButtons = document.querySelectorAll("[data-priority-filter]");
 
 let editingTaskId = null;
 let originalDueDate = null;
 
 let currentStatusFilter = "all";
+let currentPriorityFilter = "all";
+let currentSearch = "";
 
 // --------------------------------------------------
 // Format a date for display
@@ -327,15 +332,23 @@ function deleteTask(taskId) {
 }
 
 function getFilteredTasks() {
+  const query = currentSearch.toLowerCase();
+
   return tasks.filter(task => {
     if (currentStatusFilter === "active" && task.completed) return false;
     if (currentStatusFilter === "completed" && !task.completed) return false;
     if (currentStatusFilter === "due-today" && (task.dueDate !== getToday() || task.completed)) return false;
+    if (currentPriorityFilter !== "all" && task.priority !== currentPriorityFilter) return false;
+
+    if (query) {
+      const matchesTitle = task.title.toLowerCase().includes(query);
+      const matchesDescription = (task.description || "").toLowerCase().includes(query);
+      if (!matchesTitle && !matchesDescription) return false;
+    }
+
     return true;
   });
 }
-
-const statusFilterButtons = document.querySelectorAll("[data-status-filter]");
 
 statusFilterButtons.forEach(button => {
   button.addEventListener("click", () => {
@@ -349,6 +362,26 @@ function updateFilterButtons() {
     const isActive = button.dataset.statusFilter === currentStatusFilter;
     button.classList.toggle("active", isActive);
     button.setAttribute("aria-pressed", isActive);
+  });
+
+  priorityFilterButtons.forEach(button => {
+    const isActive = button.dataset.priorityFilter === currentPriorityFilter;
+    button.classList.toggle("active", isActive);
+    button.setAttribute("aria-pressed", isActive);
+  });
+}
+
+priorityFilterButtons.forEach(button => {
+  button.addEventListener("click", () => {
+    currentPriorityFilter = button.dataset.priorityFilter;
+    applyFilters();
+  });
+});
+
+if (taskSearchInput) {
+  taskSearchInput.addEventListener("input", () => {
+    currentSearch = taskSearchInput.value.trim();
+    applyFilters();
   });
 }
 
