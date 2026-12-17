@@ -84,6 +84,8 @@ const dueTodayCountElement = document.querySelector("#due-today-count");
 let editingTaskId = null;
 let originalDueDate = null;
 
+let currentStatusFilter = "all";
+
 // --------------------------------------------------
 // Format a date for display
 // --------------------------------------------------
@@ -93,8 +95,21 @@ function formatDate(dateString) {
   return date.toLocaleDateString("en-AU", { day: "numeric", month: "long", year: "numeric" });
 }
 
+// --------------------------------------------------
+// Render tasks
+// --------------------------------------------------
+
 function renderTasks(tasksToDisplay) {
   taskListContainer.replaceChildren();
+
+  if (tasksToDisplay.length === 0) {
+    const emptyMessage = document.createElement("p");
+    emptyMessage.className = "empty-state";
+    emptyMessage.textContent = "No tasks match the selected filter.";
+    taskListContainer.appendChild(emptyMessage);
+    return;
+  }
+
   tasksToDisplay.forEach(task => {
     const taskCard = document.createElement("article");
     taskCard.className = "task-card";
@@ -172,9 +187,7 @@ function toggleTask(taskId) {
   }
 
   task.completed = !task.completed;
-
-  updateSummary();
-  renderTasks(tasks);
+  applyFilters();
 }
 
 function updateSummary() {
@@ -235,8 +248,7 @@ taskForm.addEventListener("submit", event => {
   }
 
   resetForm();
-  updateSummary();
-  renderTasks(tasks);
+  applyFilters();
 });
 
 // --------------------------------------------------
@@ -311,13 +323,49 @@ function deleteTask(taskId) {
     resetForm();
   }
 
-  updateSummary();
-  renderTasks(tasks);
+  applyFilters();
 }
 
-taskDueDateInput.min = getToday();
-taskDueDateInput.value = getToday();
+function getFilteredTasks() {
+  return tasks.filter(task => {
+    if (currentStatusFilter === "active" && task.completed) return false;
+    if (currentStatusFilter === "completed" && !task.completed) return false;
+    if (currentStatusFilter === "due-today" && (task.dueDate !== getToday() || task.completed)) return false;
+    return true;
+  });
+}
 
+const statusFilterButtons = document.querySelectorAll("[data-status-filter]");
+
+statusFilterButtons.forEach(button => {
+  button.addEventListener("click", () => {
+    currentStatusFilter = button.dataset.statusFilter;
+    applyFilters();
+  });
+});
+
+function updateFilterButtons() {
+  statusFilterButtons.forEach(button => {
+    const isActive = button.dataset.statusFilter === currentStatusFilter;
+    button.classList.toggle("active", isActive);
+    button.setAttribute("aria-pressed", isActive);
+  });
+}
+
+function applyFilters() {
+  const filteredTasks = getFilteredTasks();
+  updateSummary();
+  updateFilterButtons();
+  renderTasks(filteredTasks);
+  resultsCountElement.textContent = filteredTasks.length === 1 ? "1 task" : `${filteredTasks.length} tasks`;
+}
+
+// --------------------------------------------------
+// Initial setup
+// --------------------------------------------------
+
+const initialToday = getToday();
+taskDueDateInput.min = initialToday;
+taskDueDateInput.value = initialToday;
 updateSubmitButton();
-updateSummary();
-renderTasks(tasks);
+applyFilters();

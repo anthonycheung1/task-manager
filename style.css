@@ -1,5 +1,7 @@
 /* Basic reset */
-* {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
@@ -110,15 +112,11 @@ select {
   border-radius: 6px;
 }
 
-.primary-button,
-.filter-button {
+.primary-button {
   padding: 0.7rem 1rem;
   border: 1px solid #1f4e79;
   border-radius: 6px;
   cursor: pointer;
-}
-
-.primary-button {
   background-color: #1f4e79;
   color: #ffffff;
 }
@@ -126,22 +124,6 @@ select {
 .primary-button:disabled {
   opacity: 0.55;
   cursor: not-allowed;
-}
-
-.filter-buttons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-.filter-button {
-  background-color: #ffffff;
-  color: #333333;
-}
-
-.filter-button.active {
-  background-color: #1f4e79;
-  color: #ffffff;
 }
 
 .page-footer {
@@ -259,4 +241,58 @@ select {
   .dashboard-layout {
     grid-template-columns: 1fr;
   }
+}
+
+/* --------------------------------------------------
+   Status filters
+-------------------------------------------------- */
+
+.filters-section {
+  margin-bottom: 1rem;
+  background-color: #ffffff;
+  border: 1px solid #dfe3e8;
+  border-radius: 8px;
+  padding: 1rem;
+}
+
+.filter-group {
+  margin-top: 1rem;
+}
+
+.filter-label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-weight: bold;
+}
+
+.filter-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.filter-button {
+  border: 1px solid #c7cdd4;
+  border-radius: 6px;
+  padding: 0.5rem 0.8rem;
+  background-color: #ffffff;
+  color: #333333;
+  cursor: pointer;
+}
+
+.filter-button.active {
+  background-color: #1f4e79;
+  border-color: #1f4e79;
+  color: #ffffff;
+}
+
+.results-count {
+  color: #666666;
+  font-size: 0.9rem;
+}
+
+.empty-state {
+  color: #666666;
+  font-style: italic;
+  padding: 0.5rem 0;
 }
