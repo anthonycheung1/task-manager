@@ -92,6 +92,36 @@ let currentPriorityFilter = "all";
 let currentSearch = "";
 
 // --------------------------------------------------
+// localStorage for persistence
+// --------------------------------------------------
+
+const tasksKey = "tasksKey";
+
+function loadTasks() {
+  try {
+    const storedTasks = localStorage.getItem(tasksKey);
+    if (!storedTasks) {
+      return defaultTasks.map(task => ({ ...task }));
+    }
+
+    const parsed = JSON.parse(storedTasks);
+    return Array.isArray(parsed) ? parsed : defaultTasks.map(task => ({ ...task }));
+  } catch {
+    return defaultTasks.map(task => ({ ...task }));
+  }
+}
+
+function saveTasks() {
+  try {
+    localStorage.setItem(tasksKey, JSON.stringify(tasks));
+  } catch (error) {
+    console.warn("Unable to save tasks to localStorage: ", error);
+  }
+}
+
+tasks = loadTasks();
+
+// --------------------------------------------------
 // Format a date for display
 // --------------------------------------------------
 
@@ -192,6 +222,7 @@ function toggleTask(taskId) {
   }
 
   task.completed = !task.completed;
+  saveTasks();
   applyFilters();
 }
 
@@ -241,6 +272,7 @@ taskForm.addEventListener("submit", event => {
       task.dueDate = dueDate;
       task.priority = priority;
     }
+    saveTasks();
   } else {
     tasks.push({
       id: getNextTaskId(),
@@ -250,6 +282,7 @@ taskForm.addEventListener("submit", event => {
       priority,
       completed: false
     });
+    saveTasks();
   }
 
   resetForm();
@@ -327,6 +360,7 @@ function deleteTask(taskId) {
   if (editingTaskId === taskId) {
     resetForm();
   }
+  saveTasks();
 
   applyFilters();
 }
