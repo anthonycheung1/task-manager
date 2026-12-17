@@ -123,6 +123,11 @@ select {
   color: #ffffff;
 }
 
+.primary-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
 .filter-buttons {
   display: flex;
   flex-wrap: wrap;
@@ -146,10 +151,6 @@ select {
   color: #666666;
 }
 
-.task-list-section {
-  margin-top: 1rem;
-}
-
 #task-list-container {
   display: grid;
   gap: 1rem;
@@ -161,10 +162,6 @@ select {
   border-left: 5px solid #1f4e79;
   border-radius: 8px;
   background-color: #ffffff;
-}
-
-.task-card+.task-card {
-  margin-top: 1rem;
 }
 
 .task-card h3 {
@@ -235,4 +232,31 @@ select {
 .delete-button {
   background-color: #f8e2e2;
   color: #9a2929;
+}
+
+/* --------------------------------------------------
+   Completed tasks
+-------------------------------------------------- */
+
+.task-card.completed {
+  border-left-color: #5a8f68;
+  background-color: #f8fbf9;
+}
+
+.task-card.completed .task-header h3 {
+  text-decoration: line-through;
+  color: #666666;
+}
+
+.completion-control {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+@media (max-width: 768px) {
+  .dashboard-layout {
+    grid-template-columns: 1fr;
+  }
 }
