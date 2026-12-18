@@ -23,8 +23,8 @@
       </div>
       <div class="dashboard-layout">
         <aside class="sidebar">
-          <section class="summary-section">
-            <h2>Task Summary</h2>
+          <section class="summary-section" aria-labelledby="summary-heading">
+            <h2 id="summary-heading">Task Summary</h2>
             <div class="summary-cards">
               <article class="summary-card"><span id="active-count">0</span><span>Active</span></article>
               <article class="summary-card"><span id="completed-count">0</span><span>Completed</span></article>
@@ -32,8 +32,8 @@
             </div>
           </section>
 
-          <section class="task-form-section">
-            <h2>Add a Task</h2>
+          <section class="task-form-section" aria-labelledby="form-heading">
+            <h2 id="form-heading">Add a Task</h2>
             <form id="task-form">
               <div class="form-group">
                 <label for="task-title">Task title</label>
@@ -63,39 +63,41 @@
           </section>
         </aside>
 
-        <section class="task-content">
+        <section class="task-content" aria-labelledby="tasks-heading">
           <div class="task-content-header">
             <div>
-              <h2>My Tasks</h2>
+              <h2 id="tasks-heading">My Tasks</h2>
               <p id="results-count" class="results-count"></p>
             </div>
           </div>
-          <section class="filters-section">
-            <h3>Filter Tasks</h3>
+          <section class="filters-section" aria-labelledby="filters-heading">
+            <h3 id="filters-heading">Filter Tasks</h3>
             <div class="search-group">
               <label for="task-search">Search tasks</label>
-              <input type="search" id="task-search" placeholder="Search by title or description...">
+              <input type="search" id="task-search" aria-describedby="search-help" placeholder="Search by title or description...">
+              <span id="search-help" class="visually-hidden">Filter tasks by matching title or description.</span>
             </div>
-            <div class="filter-group">
-              <span class="filter-label">Status</span>
+            <fieldset class="filter-group">
+              <legend class="filter-label">Status</legend>
               <div class="filter-buttons">
                 <button type="button" class="filter-button active" data-status-filter="all" aria-pressed="true">All</button>
                 <button type="button" class="filter-button" data-status-filter="active" aria-pressed="false">Active</button>
                 <button type="button" class="filter-button" data-status-filter="completed" aria-pressed="false">Completed</button>
                 <button type="button" class="filter-button" data-status-filter="due-today" aria-pressed="false">Due Today</button>
               </div>
-            </div>
-            <div class="filter-group">
-              <span class="filter-label">Priority</span>
+            </fieldset>
+            <fieldset class="filter-group">
+              <legend class="filter-label">Priority</legend>
               <div class="filter-buttons">
                 <button type="button" class="filter-button active" data-priority-filter="all" aria-pressed="true">All</button>
                 <button type="button" class="filter-button" data-priority-filter="low" aria-pressed="false">Low</button>
                 <button type="button" class="filter-button" data-priority-filter="medium" aria-pressed="false">Medium</button>
                 <button type="button" class="filter-button" data-priority-filter="high" aria-pressed="false">High</button>
               </div>
-            </div>
+            </fieldset>
           </section>
-          <section class="task-list-section">
+          <section class="task-list-section" aria-labelledby="task-list-heading">
+            <h3 id="task-list-heading" class="visually-hidden">Task List</h3>
             <div id="task-list-container"></div>
           </section>
         </section>

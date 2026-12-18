@@ -131,12 +131,14 @@ tasks = loadTasks();
 function showFeedback(message, type = "success") {
   feedbackMessage.textContent = message;
   userFeedback.className = `user-feedback ${type}`;
+  userFeedback.setAttribute("aria-live", type === "error" ? "assertive" : "polite");
   dismissFeedbackButton.hidden = false;
 }
 
 function clearFeedback() {
   feedbackMessage.textContent = "";
   userFeedback.className = "user-feedback";
+  userFeedback.setAttribute("aria-live", "polite");
   dismissFeedbackButton.hidden = true;
 }
 

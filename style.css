@@ -261,6 +261,9 @@ select {
 
 .filter-group {
   margin-top: 1rem;
+  border: 0;
+  padding: 0;
+  min-inline-size: 0;
 }
 
 .filter-label {
@@ -364,6 +367,8 @@ select {
 
 .primary-button:disabled {
   background-color: #aeb7c1;
+  color: #1f2933;
+  opacity: 1;
   cursor: not-allowed;
 }
 
@@ -388,6 +393,7 @@ select {
 
   .main-content {
     width: min(100% - 1.5rem, 1100px);
+    margin-inline: auto;
   }
 }
 
@@ -418,4 +424,29 @@ select {
   .filter-button {
     width: 100%;
   }
+}
+
+/* --------------------------------------------------
+   Keyboard focus and screen-reader helpers
+-------------------------------------------------- */
+
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 3px solid #5b9bd5;
+  outline-offset: 2px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }
