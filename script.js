@@ -57,7 +57,7 @@ const defaultTasks = [
   }
 ];
 
-let tasks = [...defaultTasks];
+let tasks = [];
 
 // --------------------------------------------------
 // Get elements from the HTML
@@ -76,6 +76,9 @@ const taskListContainer = document.querySelector("#task-list-container");
 const submitTaskButton = document.querySelector("#submit-task-button") || taskForm.querySelector("button[type=submit]");
 const cancelTaskButton = document.querySelector("#cancel-task-button");
 cancelTaskButton.addEventListener("click", resetForm);
+const userFeedback = document.querySelector("#user-feedback");
+const feedbackMessage = document.querySelector("#feedback-message");
+const dismissFeedbackButton = document.querySelector("#dismiss-feedback-button");
 const resultsCountElement = document.querySelector("#results-count");
 const activeCountElement = document.querySelector("#active-count");
 const completedCountElement = document.querySelector("#completed-count");
@@ -120,6 +123,24 @@ function saveTasks() {
 }
 
 tasks = loadTasks();
+
+// --------------------------------------------------
+// Display and remove feedback messages
+// --------------------------------------------------
+
+function showFeedback(message, type = "success") {
+  feedbackMessage.textContent = message;
+  userFeedback.className = `user-feedback ${type}`;
+  dismissFeedbackButton.hidden = false;
+}
+
+function clearFeedback() {
+  feedbackMessage.textContent = "";
+  userFeedback.className = "user-feedback";
+  dismissFeedbackButton.hidden = true;
+}
+
+dismissFeedbackButton.addEventListener("click", clearFeedback);
 
 // --------------------------------------------------
 // Format a date for display
@@ -224,6 +245,7 @@ function toggleTask(taskId) {
   task.completed = !task.completed;
   saveTasks();
   applyFilters();
+  showFeedback(task.completed ? "Task marked as complete." : "Task marked as incomplete.", "success");
 }
 
 function updateSummary() {
@@ -245,10 +267,14 @@ taskForm.addEventListener("submit", event => {
   const priority = taskPriorityInput.value;
 
   if (title === "") {
+    showFeedback("Please enter a task title.", "error");
+    taskTitleInput.focus();
     return;
   }
 
   if (!dueDate) {
+    showFeedback("Please select a due date.", "error");
+    taskDueDateInput.focus();
     return;
   }
 
@@ -256,8 +282,7 @@ taskForm.addEventListener("submit", event => {
   const isKeepingExistingPastDate = editingTaskId !== null && dueDate === originalDueDate;
 
   if (!isKeepingExistingPastDate && dueDate < today) {
-    taskDueDateInput.setCustomValidity("Due date cannot be in the past.");
-    taskDueDateInput.reportValidity();
+    showFeedback("Please select today or a future date.", "error");
     return;
   }
 
@@ -272,7 +297,7 @@ taskForm.addEventListener("submit", event => {
       task.dueDate = dueDate;
       task.priority = priority;
     }
-    saveTasks();
+    showFeedback("Task updated successfully.", "success");
   } else {
     tasks.push({
       id: getNextTaskId(),
@@ -282,9 +307,10 @@ taskForm.addEventListener("submit", event => {
       priority,
       completed: false
     });
-    saveTasks();
+    showFeedback("Task added successfully.", "success");
   }
 
+  saveTasks();
   resetForm();
   applyFilters();
 });
@@ -363,6 +389,7 @@ function deleteTask(taskId) {
   saveTasks();
 
   applyFilters();
+  showFeedback("Task deleted.", "success");
 }
 
 function getFilteredTasks() {

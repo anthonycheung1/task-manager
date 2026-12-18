@@ -321,3 +321,48 @@ select {
   border: 1px solid #bfc6ce;
   border-radius: 6px;
 }
+
+/* --------------------------------------------------
+   Feedback and validation
+-------------------------------------------------- */
+
+.user-feedback {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 0;
+  padding: 0;
+  border-radius: 6px;
+}
+
+.user-feedback.success,
+.user-feedback.error {
+  display: flex;
+  margin-bottom: 1rem;
+  padding: 0.75rem 1rem;
+}
+
+.user-feedback.success {
+  background-color: #e7f5ec;
+  color: #176b35;
+}
+
+.user-feedback.error {
+  background-color: #fdeaea;
+  color: #a12525;
+}
+
+.dismiss-feedback-button {
+  border: none;
+  background: transparent;
+  color: inherit;
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.primary-button:disabled {
+  background-color: #aeb7c1;
+  cursor: not-allowed;
+}
