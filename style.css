@@ -1,4 +1,7 @@
-/* Reset box model and spacing so layout sizing is predictable. */
+/* --------------------------------------------------
+   Reset and base styles
+-------------------------------------------------- */
+
 *,
 *::before,
 *::after {
@@ -13,4 +16,298 @@ body {
   line-height: 1.5;
   background-color: #f5f7fa;
   color: #222222;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+/* --------------------------------------------------
+   Header and layout
+-------------------------------------------------- */
+
+.page-header {
+  padding: 3rem 1.5rem;
+  background-color: #1f4e79;
+  color: #ffffff;
+}
+
+.header-content,
+.main-content {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.eyebrow {
+  margin-bottom: 0.5rem;
+  font-size: 0.85rem;
+  font-weight: bold;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+.page-header h1 {
+  margin-bottom: 0.5rem;
+  font-size: 2.5rem;
+}
+
+.header-description {
+  max-width: 650px;
+  margin-bottom: 0.75rem;
+  font-size: 1.05rem;
+}
+
+.current-date {
+  font-size: 0.95rem;
+  opacity: 0.92;
+}
+
+.main-content {
+  margin-top: 2rem;
+  padding: 0 1rem;
+}
+
+.dashboard-layout {
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  gap: 2rem;
+  align-items: start;
+}
+
+.sidebar {
+  position: sticky;
+  top: 1rem;
+}
+
+.sidebar section,
+.task-list-section {
+  padding: 1.25rem;
+  background-color: #ffffff;
+  border: 1px solid #dfe3e8;
+  border-radius: 10px;
+}
+
+/* Keep spacing strictly between stacked sidebar panels. */
+.sidebar section + section {
+  margin-top: 1rem;
+}
+
+.sidebar h2,
+.task-content h2 {
+  margin-bottom: 1rem;
+}
+
+/* --------------------------------------------------
+   Task summary cards
+-------------------------------------------------- */
+
+.summary-cards {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.summary-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.9rem 1rem;
+  background-color: #f8f9fb;
+  border: 1px solid #e1e5e9;
+  border-radius: 8px;
+}
+
+.summary-card-total {
+  background-color: #eef3f8;
+  border-color: #b7c8d8;
+  border-left: 4px solid #1f4e79;
+}
+
+.summary-number {
+  font-size: 1.5rem;
+  font-weight: bold;
+  line-height: 1.1;
+  color: #1f4e79;
+}
+
+/* --------------------------------------------------
+   Task form and buttons
+-------------------------------------------------- */
+
+.form-group {
+  margin-bottom: 1rem;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 0.4rem;
+  font-weight: bold;
+}
+
+.form-group input,
+.form-group textarea,
+.form-group select {
+  width: 100%;
+  padding: 0.7rem;
+  border: 1px solid #bfc6ce;
+  border-radius: 6px;
+}
+
+.form-group textarea {
+  resize: vertical;
+  min-height: 100px;
+}
+
+.form-buttons {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+.form-buttons button {
+  flex: 1;
+}
+
+.primary-button {
+  padding: 0.7rem 1rem;
+  border: 1px solid #1f4e79;
+  border-radius: 6px;
+  cursor: pointer;
+  background-color: #1f4e79;
+  color: #ffffff;
+}
+
+.primary-button:hover:not(:disabled) {
+  background-color: #163a5b;
+}
+
+.primary-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.secondary-button {
+  padding: 0.7rem 1rem;
+  border: none;
+  border-radius: 6px;
+  background-color: #e8ebef;
+  cursor: pointer;
+}
+
+.secondary-button:hover {
+  background-color: #d9dde2;
+}
+
+/* --------------------------------------------------
+   Task cards and priority badges
+-------------------------------------------------- */
+
+#task-list-container {
+  display: grid;
+  gap: 1rem;
+}
+
+.task-card {
+  padding: 1.25rem;
+  border: 1px solid #dfe3e8;
+  border-left: 5px solid #1f4e79;
+  border-radius: 8px;
+  background-color: #ffffff;
+}
+
+.task-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+}
+
+.task-card h3 {
+  margin-bottom: 0;
+  overflow-wrap: break-word;
+}
+
+.task-card p {
+  margin-bottom: 0.5rem;
+  color: #555555;
+  overflow-wrap: break-word;
+}
+
+/* Avoid extra trailing margin below the final line inside a card. */
+.task-card p:last-child {
+  margin-bottom: 0;
+}
+
+.priority-badge {
+  display: inline-block;
+  flex-shrink: 0;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: bold;
+}
+
+.priority-low {
+  background-color: #e5f0e8;
+  color: #28633a;
+}
+
+.priority-medium {
+  background-color: #f5eddc;
+  color: #7a5a13;
+}
+
+.priority-high {
+  background-color: #f8e2e2;
+  color: #9a2929;
+}
+
+/* --------------------------------------------------
+   Keyboard focus and footer
+-------------------------------------------------- */
+
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 3px solid #5b9bd5;
+  outline-offset: 2px;
+}
+
+.page-footer {
+  margin-top: 3rem;
+  padding: 2rem 1rem;
+  border-top: 1px solid #dfe3e8;
+  background-color: #ffffff;
+  text-align: center;
+  color: #595959;
+  font-size: 0.9rem;
+}
+
+/* --------------------------------------------------
+   Responsive layout
+-------------------------------------------------- */
+
+@media (max-width: 768px) {
+  .dashboard-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .sidebar {
+    position: static;
+  }
+}
+
+/* --------------------------------------------------
+  Inline requirement hint inside form labels
+  (e.g., Required / Optional).
+-------------------------------------------------- */
+
+.field-description {
+  color: #595959;
+  font-size: 0.85rem;
 }
