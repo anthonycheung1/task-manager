@@ -85,12 +85,14 @@ const activeCountElement = document.getElementById("active-count");
 const completedCountElement = document.getElementById("completed-count");
 const dueTodayCountElement = document.getElementById("due-today-count");
 const statusFilterButtons = document.querySelectorAll("[data-status-filter]"); // Return a NodeList after selecting all elements with data-status-filter
+const priorityFilterButtons = document.querySelectorAll("[data-priority-filter]"); // Return a NodeList after selecting all elements with data-priority-filter
 
 // --------------------------------------------------
-// Initialise editingTaskId and currentStatusFilter
+// Initialise editingTaskId and filters
 // --------------------------------------------------
 let editingTaskId = null;
 let currentStatusFilter = "all";
+let currentPriorityFilter = "all";
 
 // --------------------------------------------------
 // Function for formatting dates
@@ -135,22 +137,42 @@ function displayCurrentDate() {
 
 function applyFilters() {
   const filteredTasks = tasks.filter(task => {
+    let matchesStatus;
+    let matchesPriority;
+
     switch (currentStatusFilter) {
       case "all":
-        return true;
+        matchesStatus = true;
+        break;
 
       case "active":
-        return !task.completed;
+        matchesStatus = !task.completed;
+        break;
 
       case "completed":
-        return task.completed;
+        matchesStatus = task.completed;
+        break;
 
       case "due-today":
-        return task.dueDate === getToday();
+        matchesStatus = task.dueDate === getToday();
+        break;
 
       default:
-        return true;
+        matchesStatus = true;
+        break;
     }
+
+    if (currentPriorityFilter === "all") {
+      // Every priority should match.
+      matchesPriority = true;
+    }
+    else {
+      // Compare currentPriorityFilter against task.priority
+      matchesPriority = currentPriorityFilter === task.priority;
+    }
+
+    // Check if the task matches both status and priority
+    return matchesStatus && matchesPriority;
   });
 
   // Apply active filter button style and render the filtered tasks
@@ -169,6 +191,17 @@ statusFilterButtons.forEach(button => {
   });
 });
 
+// Loop through the NodeList of filter-button's selected using data-priority-filter,
+// and add event listeners to each of them
+priorityFilterButtons.forEach(button => {
+  button.addEventListener("click", () => {
+    // Set currentPriorityFilter to be equal to the data-priority-filter of the button that is clicked
+    currentPriorityFilter = button.dataset.priorityFilter;
+    // Filter the tasks based on currentPriorityFilter
+    applyFilters();
+  });
+});
+
 // -----------------------------------------------------------------
 // Function for updating the active filter button styling
 // -----------------------------------------------------------------
@@ -177,6 +210,12 @@ function updateActiveFilterButton() {
   statusFilterButtons.forEach(button => {
     // Update the active filter based on whether each button's data-status-filter matches currentStatusFilter.
     button.classList.toggle("active", button.dataset.statusFilter === currentStatusFilter);
+  });
+
+  // Loop through priorityFilterButtons.
+  priorityFilterButtons.forEach(button => {
+    // Update the active filter based on whether each button's data-priority-filter matches currentPriorityFilter.
+    button.classList.toggle("active", button.dataset.priorityFilter === currentPriorityFilter);
   });
 }
 
