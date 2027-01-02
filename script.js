@@ -1,4 +1,3 @@
-
 // ========================================
 // Tell JavaScript to run the file in strict mode, i.e.,
 // make JavaScript less forgiving about certain mistakes and
@@ -79,6 +78,10 @@ const taskTitleInput = document.getElementById("task-title");
 const taskDescriptionInput = document.getElementById("task-description");
 const taskDueDateInput = document.getElementById("task-due-date");
 const taskPriorityInput = document.getElementById("task-priority");
+const taskFormHeading = document.getElementById("task-form-heading");
+const taskFormButton = document.getElementById("add-task-button");
+
+let editingTaskId = null;
 
 // --------------------------------------------------
 // Function for formatting dates
@@ -132,38 +135,38 @@ function formatPriorityLabel(priority) {
 function renderTasks(tasksToDisplay) {
   if (!taskListContainer) return;
 
-  // 1. Clear existing task cards.
+  // Clear existing task cards.
   taskListContainer.replaceChildren();
 
-  // 2. Loop through tasksToDisplay.
+  // Loop through tasksToDisplay.
   tasksToDisplay.forEach(task => {
-    // 3. Create the task card.
+    // Create the task card.
     const taskCard = document.createElement("article");
     taskCard.className = "task-card";
 
-    // 4. Create the task header.
+    // Create the task header.
     const taskHeader = document.createElement("div");
     taskHeader.className = "task-header";
     taskCard.append(taskHeader);
 
-    // 5. Create the task title.
+    // Create the task title.
     const taskTitle = document.createElement("h3");
     taskTitle.textContent = task.title;
 
-    // 6. Create the priority badge.
+    // Create the priority badge.
     const priorityBadge = document.createElement("span");
     priorityBadge.className = `priority-badge priority-${task.priority}`;
     priorityBadge.textContent = formatPriorityLabel(task.priority);
 
-    // 7. Append title and priority to the header.
+    // Append title and priority to the header.
     taskHeader.append(taskTitle, priorityBadge);
 
-    // 8. Create the task description.
+    // Create the task description.
     const taskDescription = document.createElement("p");
     taskDescription.className = "task-description";
     taskDescription.textContent = task.description || "No description provided.";
 
-    // 9. Create the due date and time element.
+    // Create the due date and time element.
     const taskDueDate = document.createElement("p");
     taskDueDate.className = "task-due-date";
 
@@ -173,7 +176,7 @@ function renderTasks(tasksToDisplay) {
 
     taskDueDate.append("Due: ", taskDueDateTime);
 
-    // 10. Create the completion checkbox.
+    // Create the completion checkbox.
     const completionControl = document.createElement("div");
     completionControl.className = "completion-control";
 
@@ -188,46 +191,135 @@ function renderTasks(tasksToDisplay) {
 
     completionControl.append(completionCheckbox, completionLabel);
 
-    // 11. Append everything to the task card.
-    taskCard.append(taskHeader, taskDescription, taskDueDate, completionControl);
+    // Create an Edit button
+    const editButton = document.createElement("button");
+    editButton.type = "button";
+    editButton.className = "edit-button";
+    editButton.textContent = "Edit";
+    editButton.addEventListener("click", () => {
+      editTask(task.id);
+    });
 
-    // 12. Append the task card to the container.
+    // Create a Delete button
+    const deleteButton = document.createElement("button");
+    deleteButton.type = "button";
+    deleteButton.className = "delete-button";
+    deleteButton.textContent = "Delete";
+    deleteButton.addEventListener("click", () => {
+      deleteTask(task.id);
+    });
+
+    // Append everything to the task card.
+    taskCard.append(taskHeader, taskDescription, taskDueDate, completionControl, editButton, deleteButton);
+
+    // Append the task card to the container.
     taskListContainer.append(taskCard);
   });
 }
 
 // --------------------------------------------------
-// Adding new tasks
+// Adding a new task
 // --------------------------------------------------
 taskForm.addEventListener("submit", event => {
-  // 1. Prevent the default behaviour of reloading the page when a form is submitted
+  // Prevent the default behaviour of reloading the page when a form is submitted
   event.preventDefault();
 
-  // 2. Retrieve the form values
+  // Retrieve the form values
   const taskTitle = taskTitleInput.value.trim();
   const taskDescription = taskDescriptionInput.value.trim();
   const taskDueDate = taskDueDateInput.value;
   const taskPriority = taskPriorityInput.value;
 
-  // 3. Create a new task using the properties
-  const newTask = {
-    id: getNextTaskId(),
-    title: taskTitle,
-    description: taskDescription,
-    dueDate: taskDueDate,
-    priority: taskPriority,
-    completed: false
-  };
+  // Check if a new task is being added, or an existing task is being edited
+  if (editingTaskId === null) {
+    // Adding a new task
 
-  // 4. Append the task to the tasks array
-  tasks.push(newTask);
+    // Create a new task using the properties
+    const newTask = {
+      id: getNextTaskId(),
+      title: taskTitle,
+      description: taskDescription,
+      dueDate: taskDueDate,
+      priority: taskPriority,
+      completed: false
+    };
 
-  // 5. Re-render the task list
+    // Append the task to the tasks array
+    tasks.push(newTask);
+  }
+  else {
+    // Editing an existing task
+
+    // Use .findIndex() to locate the task whose ID matches editingTaskId, store the resulting array index,
+    // and use that index to access the existing task.
+    const editingTaskIndex = tasks.findIndex((task) => task.id === editingTaskId);
+
+    // Check if the task if found
+    if (editingTaskIndex === -1) return;
+    const taskToEdit = tasks[editingTaskIndex];
+
+    // Update its title, description, dueDate and priority properties using the form values.
+    // The completion status isn't updated using the form. Rather, its checkbox needs to be checked.
+    taskToEdit.title = taskTitle;
+    taskToEdit.description = taskDescription;
+    taskToEdit.dueDate = taskDueDate;
+    taskToEdit.priority = taskPriority;
+
+    // Reset editingTaskId and form buttons after the task has been edited
+    editingTaskId = null;
+    taskFormHeading.textContent = "Add a Task";
+    taskFormButton.textContent = "Add Task";
+  }
+
+  // Re-render the task list
   renderTasks(tasks);
 
-  // 6. Reset the form
+  // Reset the form
   taskForm.reset();
 });
+
+// --------------------------------------------------
+// Editing an existing task
+// --------------------------------------------------
+function editTask(taskId) {
+  // Find the task.
+  const taskToEdit = tasks.find(item => item.id === taskId);
+
+  // Return if the taskId cannot be found
+  if (!taskToEdit) return;
+
+  // Set editingTaskId equal to the ID of the task being edited
+  editingTaskId = taskToEdit.id;
+
+  // Populate the form fields.
+  taskTitleInput.value = taskToEdit.title;
+  taskDescriptionInput.value = taskToEdit.description;
+  taskDueDateInput.value = taskToEdit.dueDate;
+  taskPriorityInput.value = taskToEdit.priority;
+
+  // Change task form for editing
+  taskFormHeading.textContent = "Edit Task";
+  taskFormButton.textContent = "Save Changes";
+}
+
+// --------------------------------------------------
+// Deleting an existing task
+// --------------------------------------------------
+function deleteTask(taskId) {
+  // Find the task.
+  tasks = tasks.filter(item => item.id !== taskId);
+
+  // Edge case: Clicking "Edit" on a task and then deleting it.
+  if (editingTaskId === taskId) {
+    editingTaskId = null;
+    taskFormHeading.textContent = "Add a Task";
+    taskFormButton.textContent = "Add Task";
+    taskForm.reset();
+  }
+
+  // Re-render the task list
+  renderTasks(tasks);
+}
 
 // --------------------------------------------------
 // Initialise the application
