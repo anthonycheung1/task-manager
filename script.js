@@ -20,6 +20,18 @@ function getToday() {
 }
 
 // --------------------------------------------------
+// Function for generating a new task ID
+// --------------------------------------------------
+
+function getNextTaskId() {
+  let highestTaskId = 0;
+  for (const task of tasks) {
+    highestTaskId = Math.max(highestTaskId, task.id);
+  }
+  return highestTaskId + 1;
+}
+
+// --------------------------------------------------
 // Default tasks
 // --------------------------------------------------
 
@@ -62,6 +74,11 @@ let tasks = defaultTasks.map(task => ({ ...task }));
 
 const taskListContainer = document.getElementById("task-list-container");
 const currentDateElement = document.getElementById("current-date");
+const taskForm = document.getElementById("task-form");
+const taskTitleInput = document.getElementById("task-title");
+const taskDescriptionInput = document.getElementById("task-description");
+const taskDueDateInput = document.getElementById("task-due-date");
+const taskPriorityInput = document.getElementById("task-priority");
 
 // --------------------------------------------------
 // Function for formatting dates
@@ -109,7 +126,7 @@ function formatPriorityLabel(priority) {
 }
 
 // --------------------------------------------------
-// Function for rendering
+// Function for rendering tasks
 // --------------------------------------------------
 
 function renderTasks(tasksToDisplay) {
@@ -178,6 +195,39 @@ function renderTasks(tasksToDisplay) {
     taskListContainer.append(taskCard);
   });
 }
+
+// --------------------------------------------------
+// Adding new tasks
+// --------------------------------------------------
+taskForm.addEventListener("submit", event => {
+  // 1. Prevent the default behaviour of reloading the page when a form is submitted
+  event.preventDefault();
+
+  // 2. Retrieve the form values
+  const taskTitle = taskTitleInput.value.trim();
+  const taskDescription = taskDescriptionInput.value.trim();
+  const taskDueDate = taskDueDateInput.value;
+  const taskPriority = taskPriorityInput.value;
+
+  // 3. Create a new task using the properties
+  const newTask = {
+    id: getNextTaskId(),
+    title: taskTitle,
+    description: taskDescription,
+    dueDate: taskDueDate,
+    priority: taskPriority,
+    completed: false
+  };
+
+  // 4. Append the task to the tasks array
+  tasks.push(newTask);
+
+  // 5. Re-render the task list
+  renderTasks(tasks);
+
+  // 6. Reset the form
+  taskForm.reset();
+});
 
 // --------------------------------------------------
 // Initialise the application
