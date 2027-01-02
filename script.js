@@ -80,6 +80,7 @@ const taskDueDateInput = document.getElementById("task-due-date");
 const taskPriorityInput = document.getElementById("task-priority");
 const taskFormHeading = document.getElementById("task-form-heading");
 const taskFormButton = document.getElementById("add-task-button");
+const taskSearchInput = document.getElementById("task-search");
 const totalCountElement = document.getElementById("total-count");
 const activeCountElement = document.getElementById("active-count");
 const completedCountElement = document.getElementById("completed-count");
@@ -93,6 +94,7 @@ const priorityFilterButtons = document.querySelectorAll("[data-priority-filter]"
 let editingTaskId = null;
 let currentStatusFilter = "all";
 let currentPriorityFilter = "all";
+let currentSearchTerm = "";
 
 // --------------------------------------------------
 // Function for formatting dates
@@ -136,9 +138,15 @@ function displayCurrentDate() {
 // --------------------------------------------------
 
 function applyFilters() {
+  const normalisedSearch = currentSearchTerm.trim().toLowerCase();
+
   const filteredTasks = tasks.filter(task => {
+    const normalisedTaskTitle = task.title.trim().toLowerCase();
     let matchesStatus;
     let matchesPriority;
+    let matchesSearch;
+    // Use an empty string as a fallback because .trim() throws an error if a string (task.description) is null
+    const normalisedTaskDescription = (task.description || "").trim().toLowerCase();
 
     switch (currentStatusFilter) {
       case "all":
@@ -171,8 +179,11 @@ function applyFilters() {
       matchesPriority = currentPriorityFilter === task.priority;
     }
 
-    // Check if the task matches both status and priority
-    return matchesStatus && matchesPriority;
+    // Check if the title or description of the task contains any of the keywords stored in currentSearchTerm
+    matchesSearch = normalisedTaskTitle.includes(normalisedSearch) || normalisedTaskDescription.includes(normalisedSearch);
+
+    // Check if the task matches both status and priority, and the search keywords
+    return matchesStatus && matchesPriority && matchesSearch;
   });
 
   // Apply active filter button style and render the filtered tasks
@@ -226,6 +237,16 @@ function updateActiveFilterButton() {
 function formatPriorityLabel(priority) {
   return priority.charAt(0).toUpperCase() + priority.slice(1);
 }
+
+// --------------------------------------------------
+// Searching for tasks
+// --------------------------------------------------
+
+taskSearchInput.addEventListener("input", () => {
+  // Read the search input's current value, and update the search state variable.
+  currentSearchTerm = taskSearchInput.value.trim();
+  applyFilters();
+});
 
 // --------------------------------------------------
 // Function for rendering tasks

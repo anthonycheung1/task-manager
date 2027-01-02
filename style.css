@@ -395,3 +395,24 @@ select:focus-visible {
   background-color: #1f4e79;
   color: #ffffff;
 }
+
+/* --------------------------------------------------
+   Task search
+-------------------------------------------------- */
+
+.search-group {
+  margin-bottom: 1.25rem;
+}
+
+.search-group label {
+  display: block;
+  margin-bottom: 0.4rem;
+  font-weight: bold;
+}
+
+.search-group input {
+  width: 100%;
+  padding: 0.7rem;
+  border: 1px solid #bfc6ce;
+  border-radius: 6px;
+}
