@@ -84,8 +84,13 @@ const totalCountElement = document.getElementById("total-count");
 const activeCountElement = document.getElementById("active-count");
 const completedCountElement = document.getElementById("completed-count");
 const dueTodayCountElement = document.getElementById("due-today-count");
+const statusFilterButtons = document.querySelectorAll("[data-status-filter]"); // Return a NodeList after selecting all elements with data-status-filter
 
+// --------------------------------------------------
+// Initialise editingTaskId and currentStatusFilter
+// --------------------------------------------------
 let editingTaskId = null;
+let currentStatusFilter = "all";
 
 // --------------------------------------------------
 // Function for formatting dates
@@ -122,6 +127,57 @@ function displayCurrentDate() {
   });
 
   currentDateElement.textContent = `Today's date: ${formattedDate}`;
+}
+
+// --------------------------------------------------
+// Function for filtering tasks
+// --------------------------------------------------
+
+function applyFilters() {
+  const filteredTasks = tasks.filter(task => {
+    switch (currentStatusFilter) {
+      case "all":
+        return true;
+
+      case "active":
+        return !task.completed;
+
+      case "completed":
+        return task.completed;
+
+      case "due-today":
+        return task.dueDate === getToday();
+
+      default:
+        return true;
+    }
+  });
+
+  // Apply active filter button style and render the filtered tasks
+  updateActiveFilterButton();
+  renderTasks(filteredTasks);
+}
+
+// Loop through the NodeList of filter-button's selected using data-status-filter,
+// and add event listeners to each of them
+statusFilterButtons.forEach(button => {
+  button.addEventListener("click", () => {
+    // Set currentStatusFilter to be equal to the data-status-filter of the button that is clicked
+    currentStatusFilter = button.dataset.statusFilter;
+    // Filter the tasks based on currentStatusFilter
+    applyFilters();
+  });
+});
+
+// -----------------------------------------------------------------
+// Function for updating the active filter button styling
+// -----------------------------------------------------------------
+function updateActiveFilterButton() {
+  // Loop through statusFilterButtons.
+  statusFilterButtons.forEach(button => {
+    // Update the active filter based on whether each button's data-status-filter matches currentStatusFilter.
+    button.classList.toggle("active", button.dataset.statusFilter === currentStatusFilter);
+  });
 }
 
 // --------------------------------------------------
@@ -192,7 +248,7 @@ function renderTasks(tasksToDisplay) {
       // Update the task's completion status based on the checkbox state,
       // and re-render the task list to reflect the updated status.
       task.completed = completionCheckbox.checked;
-      renderTasks(tasks);
+      applyFilters();
     });
 
     const completionLabel = document.createElement("label");
@@ -285,7 +341,7 @@ taskForm.addEventListener("submit", event => {
   }
 
   // Re-render the task list
-  renderTasks(tasks);
+  applyFilters();
 
   // Reset the form
   taskForm.reset();
@@ -331,7 +387,7 @@ function deleteTask(taskId) {
   }
 
   // Re-render the task list
-  renderTasks(tasks);
+  applyFilters();
 }
 
 // --------------------------------------------------
@@ -356,4 +412,4 @@ function updateTaskSummary() {
 // --------------------------------------------------
 
 displayCurrentDate();
-renderTasks(tasks);
+applyFilters();
