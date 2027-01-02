@@ -62,10 +62,71 @@ const defaultTasks = [
 ];
 
 // --------------------------------------------------
-// Create a separate working copy of the default tasks
+// LocalStorage for saving and loading tasks
 // --------------------------------------------------
 
-let tasks = defaultTasks.map(task => ({ ...task }));
+const tasksKey = "tasks";
+
+// --------------------------------------------------
+// Function for loading tasks from LocalStorage
+// --------------------------------------------------
+
+// Determine if a task is valid by checking if its entries have the correct types and/or values
+function isValidTask(task) {
+  return (
+    task !== null &&
+    typeof task === "object" &&
+    Number.isFinite(task.id) &&
+    typeof task.title === "string" &&
+    typeof task.description === "string" &&
+    typeof task.dueDate === "string" &&
+    ["low", "medium", "high"].includes(task.priority) &&
+    typeof task.completed === "boolean"
+  );
+}
+
+function loadTasks() {
+  try {
+    // Retrieve the saved tasks from LocalStorage using tasksKey.
+    const storedTasks = localStorage.getItem(tasksKey);
+
+    // If no saved tasks exist, return a fresh copy of the default tasks.
+    if (!storedTasks) {
+      return defaultTasks.map(task => ({ ...task }));
+    }
+
+    // Convert the stored JSON string back into a JavaScript value.
+    const parsedTasks = JSON.parse(storedTasks);
+
+    // Check whether the parsed value is an array, and whether every task in it is a valid task.
+    // If it isn't, return a fresh copy of the default tasks.
+    return Array.isArray(parsedTasks) && parsedTasks.every(isValidTask) ? parsedTasks : defaultTasks.map(task => ({ ...task }));
+  } catch (error) {
+    // If retrieving or parsing the saved data fails, fall back to the default tasks.
+    console.warn("Unable to load tasks from localStorage: ", error);
+    return defaultTasks.map(task => ({ ...task }));
+  }
+}
+
+// --------------------------------------------------
+// Function for saving tasks to LocalStorage
+// --------------------------------------------------
+
+function saveTasks() {
+  try {
+    // Convert the tasks array into a JSON string and save it in LocalStorage.
+    localStorage.setItem(tasksKey, JSON.stringify(tasks));
+  } catch (error) {
+    // Log a warning if saving fails, for example, because LocalStorage is unavailable or full.
+    console.warn("Unable to save tasks to localStorage: ", error);
+  }
+}
+
+// --------------------------------------------------
+// Load tasks from LocalStorage, if any
+// --------------------------------------------------
+
+let tasks = loadTasks();
 
 // --------------------------------------------------
 // Get elements from the HTML
@@ -306,8 +367,10 @@ function renderTasks(tasksToDisplay) {
     completionCheckbox.checked = task.completed;
     completionCheckbox.addEventListener("change", () => {
       // Update the task's completion status based on the checkbox state,
+      // save the tasks,
       // and re-render the task list to reflect the updated status.
       task.completed = completionCheckbox.checked;
+      saveTasks();
       applyFilters();
     });
 
@@ -373,8 +436,10 @@ taskForm.addEventListener("submit", event => {
       completed: false
     };
 
-    // Append the task to the tasks array
+    // Append the task to the tasks array,
+    // and save the tasks.
     tasks.push(newTask);
+    saveTasks();
   }
   else {
     // Editing an existing task
@@ -398,6 +463,9 @@ taskForm.addEventListener("submit", event => {
     editingTaskId = null;
     taskFormHeading.textContent = "Add a Task";
     taskFormButton.textContent = "Add Task";
+
+    // Save the tasks.
+    saveTasks();
   }
 
   // Re-render the task list
@@ -446,7 +514,8 @@ function deleteTask(taskId) {
     taskForm.reset();
   }
 
-  // Re-render the task list
+  // Save the tasks, and re-render the task list.
+  saveTasks();
   applyFilters();
 }
 
