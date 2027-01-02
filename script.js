@@ -80,6 +80,10 @@ const taskDueDateInput = document.getElementById("task-due-date");
 const taskPriorityInput = document.getElementById("task-priority");
 const taskFormHeading = document.getElementById("task-form-heading");
 const taskFormButton = document.getElementById("add-task-button");
+const totalCountElement = document.getElementById("total-count");
+const activeCountElement = document.getElementById("active-count");
+const completedCountElement = document.getElementById("completed-count");
+const dueTodayCountElement = document.getElementById("due-today-count");
 
 let editingTaskId = null;
 
@@ -184,6 +188,12 @@ function renderTasks(tasksToDisplay) {
     completionCheckbox.type = "checkbox";
     completionCheckbox.id = `task-${task.id}`;
     completionCheckbox.checked = task.completed;
+    completionCheckbox.addEventListener("change", () => {
+      // Update the task's completion status based on the checkbox state,
+      // and re-render the task list to reflect the updated status.
+      task.completed = completionCheckbox.checked;
+      renderTasks(tasks);
+    });
 
     const completionLabel = document.createElement("label");
     completionLabel.htmlFor = `task-${task.id}`;
@@ -215,6 +225,9 @@ function renderTasks(tasksToDisplay) {
     // Append the task card to the container.
     taskListContainer.append(taskCard);
   });
+
+  // Update the task summary
+  updateTaskSummary();
 }
 
 // --------------------------------------------------
@@ -319,6 +332,23 @@ function deleteTask(taskId) {
 
   // Re-render the task list
   renderTasks(tasks);
+}
+
+// --------------------------------------------------
+// Update the task summary
+// --------------------------------------------------
+
+function updateTaskSummary() {
+  // Calculate summary statistics.
+  const activeTasks = tasks.filter(task => !task.completed);
+  const completedTasks = tasks.filter(task => task.completed);
+  const dueTodayTasks = tasks.filter(task => task.dueDate === getToday());
+
+  // Update the summary elements.
+  totalCountElement.textContent = tasks.length;
+  activeCountElement.textContent = activeTasks.length;
+  completedCountElement.textContent = completedTasks.length;
+  dueTodayCountElement.textContent = dueTodayTasks.length;
 }
 
 // --------------------------------------------------
